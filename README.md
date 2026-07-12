@@ -1,12 +1,14 @@
-# tw-maui skills
+# twstyling-skills
 
-Agent Skills for [Tw.Maui](https://github.com/shahid-khan5/maui-ui) — Tailwind utility
-styling for native .NET MAUI controls.
+Agent Skills for [TwStyling](https://github.com/Shahid-khan5/TwStyling) — Tailwind utility
+styling for native .NET MAUI controls (the NuGet packages
+[`TwStyling.Maui`](https://www.nuget.org/packages/TwStyling.Maui) and
+[`TwStyling`](https://www.nuget.org/packages/TwStyling)).
 
 ## Install
 
 ```bash
-npx skills add shahid-khan5/tw-maui-skills
+npx skills add shahid-khan5/twstyling-skills
 ```
 
 Target a specific agent with `-a` (e.g. `-a claude-code`) and a specific skill with

@@ -170,7 +170,7 @@ share across all elements*:
 Cache hit ~53 ns, 0 B allocated; cold compile of a 10-utility string ~4 µs. No reflection
 anywhere — trimming/AOT safe.
 
-**Precompilation.** Installing the `Tw.Maui` package wires up a source generator that
+**Precompilation.** Installing the `TwStyling.Maui` package (assembly `Tw.Maui`) wires up a source generator that
 parses every **literal** `.Tw("...")`, `tw:Tw.Class`, and `Tw.ActiveClass` at build time
 and preloads the resulting plans into the engine cache via a `[ModuleInitializer]`.
 Applying such a class at runtime is a dictionary hit, never a parse. Only genuinely
