@@ -1,4 +1,4 @@
-# Tw.Maui utility reference
+# TwStyling.Maui utility reference
 
 Every utility the parser resolves, the values it accepts, and where it lands in MAUI.
 Anything not listed here raises a diagnostic rather than silently doing nothing — see
@@ -23,12 +23,14 @@ Wherever a utility takes a numeric value, these forms all work:
 
 `bg-*` · `text-*` · `border-*` · `from-*` `via-*` `to-*`
 
-- Full Tailwind v3 palette: `slate` `gray` `zinc` `neutral` `stone` `red` `orange`
+- Full Tailwind **v4** palette: `slate` `gray` `zinc` `neutral` `stone` `red` `orange`
   `amber` `yellow` `lime` `green` `emerald` `teal` `cyan` `sky` `blue` `indigo`
-  `violet` `purple` `fuchsia` `pink` `rose`, each `50`–`950`.
+  `violet` `purple` `fuchsia` `pink` `rose`, each `50`–`950`. These are v4's oklch
+  values, so they differ from v3: `bg-blue-500` is `#2B7FFF`, not `#3B82F6`.
 - Keywords: `white` `black` `transparent`.
 - Opacity suffix: `bg-black/50`, `text-white/70`.
-- Arbitrary: `bg-[#rrggbb]`, `bg-[#rrggbbaa]`.
+- Arbitrary: `bg-[#rrggbb]`, `bg-[#rrggbbaa]`, and `bg-(--your-token)`.
+- Anything Tailwind resolves works, including `@theme` tokens you define in `tw.css`.
 
 `text-*` sets `TextColor` on text-bearing controls. `bg-*` sets `BackgroundColor`
 (or `Background` when a gradient is present). `border-*` sets the stroke color;

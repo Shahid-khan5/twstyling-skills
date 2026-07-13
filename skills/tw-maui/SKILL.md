@@ -1,16 +1,25 @@
 ---
 name: tw-maui
-description: Style .NET MAUI controls with Tailwind utility classes using the Tw.Maui engine. Use when writing or reviewing MAUI XAML/C# UI that uses tw:Tw.Class, Tw.ActiveClass, or .Tw("..."), when choosing which Tailwind utilities and variant prefixes are available, when a class string produces a TW0001/TWG001 diagnostic, or when reasoning about how the Tw engine compiles, caches, and applies style plans.
+description: Style .NET MAUI controls with Tailwind utility classes using the TwStyling.Maui engine. Use when writing or reviewing MAUI XAML/C# UI that uses tw:Tw.Class, Tw.ActiveClass, or .Tw("..."), when choosing which Tailwind utilities and variant prefixes are available, when a class string produces a TW0001/TWG001 diagnostic, or when reasoning about how the Tw engine compiles, caches, and applies style plans.
 license: MIT
 ---
 
-# Tw.Maui — Tailwind utility styling for .NET MAUI
+# TwStyling.Maui — Tailwind utility styling for .NET MAUI
 
-Tw.Maui applies the Tailwind class vocabulary to **native** MAUI controls. There is no
-WebView and no CSS. Each class string is parsed once into an immutable `StylePlan`,
-lowered to `(BindableProperty, boxed value)` pairs for a given control type, and applied
-by `SetValue`. A `Label` styled with `text-xl font-bold` is an ordinary `Label` with
-`FontSize` and `FontAttributes` set.
+TwStyling.Maui applies the Tailwind class vocabulary to **native** MAUI controls. There is no
+WebView and no CSS engine on the device.
+
+At **build time**, the real Tailwind CLI compiles the project's `tw.css`, scanning the
+`.xaml` and `.cs` for class strings. The CSS it emits is lowered into immutable
+`StylePlan`s, then into `(BindableProperty, boxed value)` pairs per control type, and
+baked into the assembly. At **runtime** applying a class is a dictionary hit plus
+`SetValue` — nothing is parsed. A `Label` styled with `text-xl font-bold` is an ordinary
+`Label` with `FontSize` and `FontAttributes` set.
+
+Because Tailwind itself resolves the class names, arbitrary values (`w-[137px]`),
+`@theme` tokens, `@utility` and `@custom-variant` all work. A project with no `tw.css`
+gets a default entry stylesheet generated into obj, so the pipeline still runs; a `tw.css`
+is how you customise. There is no second vocabulary — Tailwind is the only one.
 
 ```xml
 <Border tw:Tw.Class="bg-white dark:bg-slate-800 rounded-2xl shadow-md p-6">
@@ -23,7 +32,7 @@ by `SetValue`. A `Label` styled with `text-xl font-bold` is an ordinary `Label` 
 
 ## Setup
 
-XAML namespace: `xmlns:tw="https://tw"` (or `clr-namespace:Tw.Maui;assembly=Tw.Maui`).
+XAML namespace: `xmlns:tw="https://tw"` (or `clr-namespace:TwStyling.Maui;assembly=TwStyling.Maui`).
 
 The engine self-initializes on first use. `UseTw` is optional and only picks how
 compile-time problems surface:
@@ -78,8 +87,9 @@ Roughly 85% of AI-emitted Tailwind (usage-weighted) resolves. For the full table
 utility, its accepted values, and the MAUI property it lands on — read
 [references/utilities.md](references/utilities.md).
 
-Orientation: `bg-*` `text-*` `border-*` (full v3 palette, `bg-black/50` opacity,
-`bg-[#rrggbb]` arbitrary) · `bg-gradient-to-*` + `from/via/to-*` · `p*-*` `m*-*` `gap-*` ·
+Orientation: `bg-*` `text-*` `border-*` (the full Tailwind **v4** palette — `bg-blue-500` is
+`#2B7FFF`, not v3's `#3B82F6` — plus `bg-black/50` opacity and `bg-[#rrggbb]` arbitrary) ·
+`bg-linear-to-*` + `from/via/to-*` · `p*-*` `m*-*` `gap-*` ·
 `text-xs…9xl` `font-thin…black` `tracking-*` `leading-*` `truncate` `line-clamp-N` ·
 `rounded*` `border-{0,2,4,8}` · `shadow-*` `opacity-*` · `w/h-*` `size-*` `min/max-w/h-*` ·
 `flex-*` `justify-*` `items-*` `self-*` `grow` `shrink` `basis-*` · `grid-cols-N`
@@ -162,7 +172,9 @@ share across all elements*:
 
 ```
 "bg-indigo-600 rounded-lg px-4"   (once per unique string)
-  → span tokenizer → static token tables → StylePlan (immutable, platform-filtered)
+  → looked up in the Tailwind-compiled stylesheet → CSS declarations evaluated
+    (var/calc/oklch/color-mix) → lowered per CSS property → StylePlan (immutable,
+    platform-filtered)
   → lowered per control type to (BindableProperty, boxed value) pairs   (once per (string, type))
   → per element: reconcile against what's applied, then a for-loop of SetValue
 ```
@@ -170,7 +182,7 @@ share across all elements*:
 Cache hit ~53 ns, 0 B allocated; cold compile of a 10-utility string ~4 µs. No reflection
 anywhere — trimming/AOT safe.
 
-**Precompilation.** Installing the `TwStyling.Maui` package (assembly `Tw.Maui`) wires up a source generator that
+**Precompilation.** Installing the `TwStyling.Maui` package (assembly `TwStyling.Maui`) wires up a source generator that
 parses every **literal** `.Tw("...")`, `tw:Tw.Class`, and `Tw.ActiveClass` at build time
 and preloads the resulting plans into the engine cache via a `[ModuleInitializer]`.
 Applying such a class at runtime is a dictionary hit, never a parse. Only genuinely

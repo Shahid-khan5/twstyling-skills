@@ -1,18 +1,25 @@
 # How the Tw engine works
 
-Two assemblies. `Tw.Core` is framework-neutral (`net10.0` + `netstandard2.0`, zero UI
-references): tokenizer, token tables, `StylePlan`, cache. `Tw.Maui` is the adapter:
-attached properties, per-control-type lowering, the reconciler, the VSM bridge.
-`Tw.Analyzers` and `Tw.Generators` are build-time only and reuse the same parser.
+Two assemblies. `TwStyling` is framework-neutral (`net10.0` + `netstandard2.0`, zero UI
+references): the CSS parser/evaluator, the lowering, `StylePlan`, the cache. `TwStyling.Maui`
+is the adapter: attached properties, per-control-type lowering, the reconciler, the VSM bridge.
+`TwStyling.Analyzers` and `TwStyling.Generators` are build-time only and compile the same
+engine in, so a build-time plan and a runtime plan are identical by construction.
 
 ## The pipeline
 
+At build time the real Tailwind CLI compiles the project's `tw.css`, scanning `.xaml`/`.cs`
+for class strings. The engine never parses a class name — it lowers the CSS Tailwind emits.
+
 ```
-class string
-  │  TwParser — span tokenizer, no allocation per token
+tw.css ──(Tailwind CLI)──▶ CSS
+  │  CssStylesheetParser — rules, @property defaults, @media conditions
+  ▼
+CssRule[]                              keyed by class name; the name is an opaque key
+  │  CssEvaluator (var, calc, oklch, color-mix) + TwCssLowering (CSS property → TwPropertyId)
   ▼
 TwDeclaration[]                        (TwPropertyId, TwValue) — framework-neutral
-  │  StylePlanCompiler.Compile(classes, environment)
+  │  StylePlanCompiler.FromItems(items, environment)
   ▼
 StylePlan                              immutable, cached by class string in TwEngine
   │  TwMauiPlan.Get(plan, controlType)
@@ -131,8 +138,8 @@ Problems are never silently swallowed. They travel three ways:
 
 | Channel | When | Severity |
 |---|---|---|
-| `TW0001` (Tw.Analyzers) | C# literal class strings | warning, with fix hints |
-| `TWG001` (Tw.Generators) | XAML literal class strings | build **error** |
+| `TW0001` (TwStyling.Analyzers) | C# literal class strings | warning, with fix hints |
+| `TWG001` (TwStyling.Generators) | XAML literal class strings | build **error** |
 | `TwDiagnostic` → `TwRuntime.DiagnosticSink` / `DiagnosticMode` | runtime parse | `DebugOutput` / `Throw` / `Silent` |
 
 Diagnostics also ride on `StylePlan.Diagnostics` even with no sink attached. The engine
@@ -144,7 +151,7 @@ uses to report problems for *all* platforms, not just the current one.
 
 ## Build-time precompilation
 
-`Tw.Generators` scans for literal `.Tw("...")` calls in C# and literal `tw:Tw.Class` /
+`TwStyling.Generators` scans for literal `.Tw("...")` calls in C# and literal `tw:Tw.Class` /
 `Tw.ActiveClass` attributes in XAML, compiles each to static `StylePlan` data, and emits a
 `[ModuleInitializer]` that calls `TwRuntime.Preload(classes, plan)` for each. Preloads are
 buffered until the engine exists (module initializers run first) and are `TryAdd`

@@ -18,7 +18,7 @@ Target a specific agent with `-a` (e.g. `-a claude-code`) and a specific skill w
 
 ### `tw-maui`
 
-Teaches an agent to use the Tw.Maui engine:
+Teaches an agent to use the TwStyling.Maui engine:
 
 - **What it is** — `tw:Tw.Class`, `.Tw("...")`, `Tw.ActiveClass`/`Tw.IsActive`, and setup.
 - **What's supported** — every utility, its accepted values, and the MAUI property it

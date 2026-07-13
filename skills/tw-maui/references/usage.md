@@ -1,4 +1,4 @@
-# Tw.Maui usage patterns
+# TwStyling.Maui usage patterns
 
 Worked compositions for the shapes that come up most. All assume `xmlns:tw="https://tw"`.
 
