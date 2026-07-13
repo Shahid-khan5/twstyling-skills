@@ -12,11 +12,11 @@ npx skills add shahid-khan5/twstyling-skills
 ```
 
 Target a specific agent with `-a` (e.g. `-a claude-code`) and a specific skill with
-`-s tw-maui`.
+`-s twstyling-maui`.
 
 ## Skills
 
-### `tw-maui`
+### `twstyling-maui`
 
 Teaches an agent to use the TwStyling.Maui engine:
 
@@ -31,7 +31,7 @@ Teaches an agent to use the TwStyling.Maui engine:
 
 | File | Loaded |
 |---|---|
-| `skills/tw-maui/SKILL.md` | always |
+| `skills/twstyling-maui/SKILL.md` | always |
 | `references/utilities.md` | full utility table and value syntax |
 | `references/engine.md` | engine architecture and internals |
 | `references/usage.md` | worked usage patterns |

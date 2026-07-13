@@ -1,5 +1,5 @@
 ---
-name: tw-maui
+name: twstyling-maui
 description: Style .NET MAUI controls with Tailwind utility classes using the TwStyling.Maui engine. Use when writing or reviewing MAUI XAML/C# UI that uses tw:Tw.Class, Tw.ActiveClass, or .Tw("..."), when choosing which Tailwind utilities and variant prefixes are available, when a class string produces a TW0001/TWG001 diagnostic, or when reasoning about how the Tw engine compiles, caches, and applies style plans.
 license: MIT
 ---
